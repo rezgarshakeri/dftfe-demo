@@ -1,0 +1,19 @@
+# Jupyter
+.ipynb_checkpoints/
+
+# Julia
+Manifest.toml
+*.jl.cov
+*.jl.*.cov
+*.jl.mem
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+*~
+*.swp
+
+# local scratch: images and logs written while running the notebooks
+*.png
+*.log
