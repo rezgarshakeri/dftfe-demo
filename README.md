@@ -12,6 +12,8 @@ All notebooks are saved **with outputs**, so you can read them on GitHub without
 | notebook | topic | run time |
 |---|---|---|
 | [AllElectron1D](notebooks/AllElectron1D.ipynb) | All-electron DFT in 1D, from the exact many-body ground state to k-points: Kohn–Sham equations, finite elements, SCF and mixing, molecules (H₂, H₄, LiH), forces, Bloch states and k-point sampling, the overlap matrix, Chebyshev-filtered subspace iteration, a map to DFT-FE's input parameters, and inverse DFT (the exact Kohn–Sham potential from an exact density). | ~7 min |
+| [RadialAtom1D](notebooks/RadialAtom1D.ipynb) | Real 3D atoms with 1D finite elements: spherical symmetry reduces Kohn–Sham to radial equations with the true −Z/r potential. The weak form with r² weights, graded meshes and the nuclear cusp, radial Poisson, LDA/LSD (Slater + VWN5) derived and coded, SCF, all-electron energies matching the NIST reference data (H–Ar, LSD H and N) to 10⁻⁶ Ha, mesh convergence, DFT-FE's smeared nuclear charges, and spherical jellium shell structure. Inspired by [ks1d](https://github.com/bikashkanungo/ks1d). | ~1.5 min |
+| [RadialAtomCUDA](notebooks/RadialAtomCUDA.ipynb) | The radial atom on an NVIDIA GPU with CUDA.jl, built the way DFT-FE uses GPUs: matrix-free cell-level H·X (gather → batched GEMM → atomic scatter), Chebyshev-filtered subspace iteration with CholGS and Rayleigh–Ritz, matrix-free CG Poisson, LDA by GPU broadcasting, krypton vs NIST, the width of all-electron spectra, mixed FP32/FP64 precision and its limits, and benchmarks. | ~2 min |
 | [MagneticDot2D](notebooks/MagneticDot2D.ipynb) | A 2D quantum dot in a perpendicular magnetic field: Fock–Darwin levels, exact two-electron energies, spin-DFT with libxc, Hellmann–Feynman checks, and meta-GGAs in a field (bare τ vs the gauge-invariant current-corrected τ̃, gauge-origin test, SCF convergence near the τ̃ ≥ τ_W bound). | ~30 min |
 | [LagrangianTDDFT1D](notebooks/LagrangianTDDFT1D.ipynb) | Time-dependent DFT in the Lagrangian (co-moving) frame of Tokatly, in 1D: real-time propagation, the harmonic potential theorem, reference vs current configuration, deformation-based xc memory. | ~5 min |
 | [LagrangianTDDFT2D](notebooks/LagrangianTDDFT2D.ipynb) | The same in 2D for a Coulomb quantum dot: material points carrying the deformation gradient (as in the material point method), the exchange-only elastic TDLDA stress, and the scissors mode compared with the adiabatic LDA. | ~25 min |
@@ -37,10 +39,18 @@ export LIBXC_LIB=/path/to/libxc.so
 
 before starting Jupyter.
 
+**RadialAtomCUDA needs an NVIDIA GPU** and `Pkg.add("CUDA")` (tested with CUDA.jl 6, driver 580). CUDA.jl brings its own
+CUDA libraries. If your `LD_LIBRARY_PATH` contains a system CUDA toolkit (e.g. for building DFT-FE), the two get mixed and
+cuBLAS fails with `undefined symbol: cublasLt…`. Start Jupyter without it:
+
+```bash
+env -u LD_LIBRARY_PATH jupyter lab
+```
+
 ## Conventions
 
 - Atomic units throughout (Hartree, bohr). 1D models use the soft-Coulomb interaction 1/√(x² + 1); the 2D dots use the
-  full Coulomb 1/r.
+  full Coulomb 1/r; the radial notebooks use the true 3D Coulomb −Z/r.
 - Finite elements: Lobatto (Gauss–Lobatto–Legendre nodal) basis of degree p, Gauss quadrature, Dirichlet or periodic
   boundaries.
 
