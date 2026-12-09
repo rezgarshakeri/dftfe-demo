@@ -7,10 +7,40 @@ against exact results, so you can see every step that a production code like
 
 All notebooks are saved **with outputs**, so you can read them on GitHub without running anything.
 
+## Where to start
+
+**Background assumed.** Undergraduate quantum mechanics (the Schrödinger equation, eigenstates, spin and the Pauli
+principle), linear algebra (eigenvalue problems), and the basics of the finite-element method (weak form, shape functions,
+quadrature); the [Primer1D](notebooks/Primer1D.ipynb) notebook introduces all of these as they are needed. For an in-depth
+study of the finite-element basis used here, see
+[FEM1D](https://github.com/rezgarshakeri/fe-demo/blob/main/notebooks/FEM1D.ipynb) in the companion fe-demo repository.
+
+**Reading order for someone new to DFT.** Steps 0–3 are the core; the rest can be read in any order.
+
+0. [Primer1D](notebooks/Primer1D.ipynb): finite elements from scratch, the variational principle, the two-electron problem,
+   Hartree and Hartree–Fock, the ideas of DFT and the LDA, all on a 1D helium atom; ends with a glossary.
+1. [AllElectron1D](notebooks/AllElectron1D.ipynb), Sections 1–5: the many-electron problem, why DFT works
+   (Hohenberg–Kohn, Kohn–Sham), the finite-element discretization, the self-consistent field loop, and molecules.
+   Stop before Section 6 on a first read.
+2. [RadialAtom1D](notebooks/RadialAtom1D.ipynb), Sections 1–7: the same method for real 3D atoms, with the local
+   density approximation derived and the results checked against reference data.
+3. [RadialPseudo1D](notebooks/RadialPseudo1D.ipynb): gradient-corrected functionals (PBE) and pseudopotentials, which
+   is how most DFT-FE calculations are run.
+4. [ConfigurationalForces1D](notebooks/ConfigurationalForces1D.ipynb): forces on atoms, geometry optimization and
+   molecular dynamics.
+5. [AllElectron1D](notebooks/AllElectron1D.ipynb), Sections 7–8: crystals and k-points, and the eigensolver DFT-FE uses
+   (Chebyshev filtering), with a map to DFT-FE's input parameters; then [RadialAtomCUDA](notebooks/RadialAtomCUDA.ipynb)
+   for the GPU version.
+
+**Advanced and research topics**, best read after the core: inverse DFT (AllElectron1D Section 9),
+[MagneticDot2D](notebooks/MagneticDot2D.ipynb) (DFT in a magnetic field, meta-GGAs), and the time-dependent
+[LagrangianTDDFT1D](notebooks/LagrangianTDDFT1D.ipynb) / [LagrangianTDDFT2D](notebooks/LagrangianTDDFT2D.ipynb).
+
 ## Notebooks
 
 | notebook | topic | run time |
 |---|---|---|
+| [Primer1D](notebooks/Primer1D.ipynb) | **Start here.** A 1D helium atom solved five ways: finite elements built by hand (linear, then high order), the variational principle, the exact two-electron wavefunction, Hartree (and its self-interaction), Hartree–Fock (exchange), Kohn–Sham DFT with LDA exchange, and the correlation energy; functional derivatives, the SCF loop, and a glossary of DFT and finite-element terms. | ~30 s |
 | [AllElectron1D](notebooks/AllElectron1D.ipynb) | All-electron DFT in 1D, from the exact many-body ground state to k-points: Kohn–Sham equations, finite elements, SCF and mixing, molecules (H₂, H₄, LiH), forces, Bloch states and k-point sampling, the overlap matrix, Chebyshev-filtered subspace iteration, a map to DFT-FE's input parameters, and inverse DFT (the exact Kohn–Sham potential from an exact density). | ~7 min |
 | [RadialAtom1D](notebooks/RadialAtom1D.ipynb) | Real 3D atoms with 1D finite elements: spherical symmetry reduces Kohn–Sham to radial equations with the true −Z/r potential. The weak form with r² weights, graded meshes and the nuclear cusp, radial Poisson, LDA/LSD (Slater + VWN5) derived and coded, SCF, all-electron energies matching the NIST reference data (H–Ar, LSD H and N) to 10⁻⁶ Ha, mesh convergence, DFT-FE's smeared nuclear charges, and spherical jellium shell structure. Inspired by [ks1d](https://github.com/bikashkanungo/ks1d). | ~1.5 min |
 | [RadialPseudo1D](notebooks/RadialPseudo1D.ipynb) | Norm-conserving (ONCV) pseudopotentials the DFT-FE way, on the radial atom: PBE in the FE weak form (derivatives by Enzyme.jl; all-electron PBE energies He–Kr to 10⁻⁹ Ha), reading DFT-FE's own UPF files with its converter's conventions, local and nonlocal parts (C·D·Cᵀ as in `AtomicCenteredNonLocalOperator`), pseudo-atom eigenvalues vs the ONCVPSP reference, norm conservation, nonlinear core correction, smeared-charge electrostatics for the local part, all-electron vs pseudopotential Kr, transferability. | ~1.5 min |
@@ -55,8 +85,9 @@ env -u LD_LIBRARY_PATH jupyter lab
 
 ## Conventions
 
-- Atomic units throughout (Hartree, bohr). 1D models use the soft-Coulomb interaction 1/√(x² + 1); the 2D dots use the
-  full Coulomb 1/r; the radial notebooks use the true 3D Coulomb −Z/r.
+- Atomic units throughout (Hartree, bohr). AllElectron1D and LagrangianTDDFT1D use the soft-Coulomb interaction
+  1/√(x² + 1); ConfigurationalForces1D uses the exponential interaction A·e^(−κ|x|), whose electrostatics is a local
+  PDE; the 2D dots use the full Coulomb 1/r; the radial notebooks use the true 3D Coulomb −Z/r.
 - Finite elements: Lobatto (Gauss–Lobatto–Legendre nodal) basis of degree p, Gauss quadrature, Dirichlet or periodic
   boundaries.
 
